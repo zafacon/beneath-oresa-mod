@@ -1,0 +1,8 @@
+research/local/
+**/bin/
+**/obj/
+*.dll
+*.exe
+*.dat
+*.log
+.env
