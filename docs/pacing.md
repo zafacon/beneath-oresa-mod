@@ -42,3 +42,11 @@ After establishing an isolated development installation and loader compatibility
 - No global speed, card animation, roaming, reward or combat timeline patches.
 - Build succeeded without warnings or errors; deployed to actual Steam installation with game closed, backed up v0.1.0. Startup log confirms v0.2.0 initialized and label patched. F8, persistence, transition completion and combat regression still need user testing. Existing in-flight transitions are not retroactively restored; component instance ID tracking is provisional.
 - Next: verify each candidate in live menu/run, then expand to UI tweens and card animations with native completion intact. True zero-duration paths not yet validated.
+
+## v0.2.1 — card selection priority
+User confirmed v0.2.0 sped up transitions, but wants them eliminated, especially card selection. The previous run's log confirms F8 toggling and preference saves, menu delay changes and black fade changes. Target immediate visual completion, not a general speed-up.
+- Existing scene/black fades now use 0.0001s instead of 0.05s; menu deactivation waits become zero.
+- DynamicPopup/StaticPopup: log instantiated popup name and tween count; remove close delay, collapse popup-center blur duration, and remove initial selection delay. Native selection, submit and dismiss callbacks remain in place.
+- Explicit UI anchor-position, fade, dissolve and scale components (under a Canvas) use near-zero animation duration and zero waits; update cached realtime wait when changed. Dynamic popup event listener waits are zeroed; other listeners are not modified. Native routines still execute. These are first-pass candidates, not verified instantaneous completion.
+- Preserve all 3D battle timelines and global game speed. Card hand movement, roaming, and any other popup animation systems not captured by these hooks still need investigation.
+- Build succeeded without warnings/errors. Actual runtime verification and safe deployment pending game closure. Use scripts/deploy.sh with game closed; existing DLL backed up automatically.

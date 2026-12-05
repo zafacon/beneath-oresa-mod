@@ -9,7 +9,7 @@ namespace BeneathOresa.Mod;
 // presentation durations. Never change global time, gameplay waits or battle timelines.
 internal static class Pacing
 {
-    internal const float MinimumTransition = 0.05f;
+    internal const float MinimumTransition = 0.0001f;
     internal static float Shorten(float duration) =>
         OresaMod.FastPacing && duration > MinimumTransition ? MinimumTransition : duration;
 }
@@ -66,7 +66,7 @@ internal static class MenuDelayPatch
         float current = __instance.deactivationDelay;
         float original = values.TryGetValue(id, out var previous) && current == previous.Applied
             ? previous.Original : current;
-        float desired = Pacing.Shorten(original);
+        float desired = OresaMod.FastPacing && original > 0 ? 0 : original;
         __instance.deactivationDelay = desired;
         if (desired != original) values[id] = (original, desired);
         else values.Remove(id);

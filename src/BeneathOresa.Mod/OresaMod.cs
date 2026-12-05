@@ -11,7 +11,7 @@ namespace BeneathOresa.Mod;
 
 public sealed class OresaMod : MelonMod
 {
-    public const string Version = "0.2.0";
+    public const string Version = "0.2.1";
 
     private static MelonPreferences_Entry<bool>? fastPacing;
     internal static bool FastPacing => fastPacing?.Value ?? false;
