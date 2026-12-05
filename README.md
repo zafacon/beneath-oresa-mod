@@ -1,6 +1,6 @@
 # Beneath Oresa Mod
 
-Independent research and development for a Beneath Oresa game mod. The initial feature target is independently configurable animation categories for disabling non-3D-battle animations and cosmetic transitions while preserving 3D battle animations at normal speed. A new gameplay mode is not a project requirement.
+Independent research and development for a Beneath Oresa game mod. The initial feature target is independently configurable animation categories for disabling non-3D-battle animations and cosmetic transitions while preserving 3D battle animations at normal speed. The mod also supports sharing seeded run configurations without adding a separate gameplay mode.
 
 References: sibling repositories tower-dominion-toolkit (IL2CPP integration, model/runtime separation, commands, verification) and roguebook-mirror (run definitions, scheduling, persistence, optional service).
 
@@ -23,6 +23,30 @@ Run independent tests: `dotnet run --project tests/BeneathOresa.Tests -c Release
 Console categories: cards, card-selection, ammo, combat-ui, rewards, transitions, menus, startup, and all. User-validated coverage includes startup, ammo display, selection popups, victory presentation, reward presentation, minimap progression, and roaming. Other animation work remains tracked in [the checklist](docs/v0.3.0-checklist.md). See [implementation notes](docs/next-animation-targets.md).
 
 Build and deploy locally with `./scripts/deploy.sh` after closing the game. The game installation must already have MelonLoader and generated interop assemblies. Only mod binaries are deployed; no game assets are distributed.
+
+## Share a run
+
+New Game generates a compact six-character, case-sensitive run code on the
+companion confirmation screen. Copy it there or from the control below Settings
+during gameplay. Main-menu Import accepts a code, with Paste, Go and Back.
+Go selects the encoded expedition, hero, companion and difficulty and stops at
+native confirmation; Back cancels and restores the hub. Existing saved runs
+must be finished or abandoned through the native menu before importing.
+
+Console: `inspect run 000000`, `import run 000000`, `status run`,
+`export run`, `clear run`; `list heroes`, `list companions`,
+`list expeditions`, `list pairs`, `list difficulties`.
+Use `inspect hero`, `inspect companion` or `inspect expedition` with a
+localized name or stable ID. `set seed <integer>` overrides the next generated
+seed; `clear seed` returns to automatic generation for ordinary menu runs.
+
+**Partial deterministic RNG support:** world generation and scoped native
+draw-pile shuffling are implemented. Run codes describe initial configuration,
+not full saves or guaranteed replays. Matching native saves retain their run
+code on resume, but RNG stream continuation is not restored yet.
+See [seeded runs](docs/seeded-runs-design.md) for the current contract and
+remaining work. The run-code UI has passed live user acceptance; 157
+standalone tests pass.
 
 ## Repository
 

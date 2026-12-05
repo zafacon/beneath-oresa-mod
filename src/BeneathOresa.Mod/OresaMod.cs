@@ -16,7 +16,8 @@ public sealed class OresaMod : MelonMod
     public const string Version = "0.3.0";
 
     private static AnimationSettings? animations;
-    private CanonicalCommandExecutor? commands;
+    private static CanonicalCommandExecutor? commands;
+    internal static CommandOutcome ExecuteUiCommand(string text) => commands?.ExecuteDetailed(text) ?? CommandOutcome.Failure("Command service unavailable.");
     private OresaConsoleOverlay? console;
     private CommandInbox? inbox;
     internal static bool Suppress(AnimationCategory category) => animations != null && !animations.IsEnabled(category);
@@ -30,6 +31,12 @@ public sealed class OresaMod : MelonMod
         {
             animations = new AnimationSettings(Path.Combine(directory, "animations.json"), legacy.Value);
             var grammar = AnimationCommands.Create(animations);
+            UnityRngDiagnostics.Register(grammar);
+            RunCodeSaveIntegration.Initialize(directory);
+            try { WorldSeedIntegration.Register(grammar, new SeedSettings(Path.Combine(directory, "seed.json"))); }
+            // Deck diagnostic registered separately from world seed configuration.
+            catch (Exception ex) { LoggerInstance.Warning("Seed configuration unavailable: " + ex.Message); }
+            DeckSeedIntegration.Register(grammar, HarmonyInstance);
             commands = new CanonicalCommandExecutor(grammar);
             console = new OresaConsoleOverlay(commands, grammar);
             inbox = new CommandInbox(directory, commands);
@@ -44,11 +51,23 @@ public sealed class OresaMod : MelonMod
         try { console?.Draw(); }
         catch (Exception ex) { console?.Dispose(); LoggerInstance.Warning($"Console rendering failed: {ex.Message}"); }
     }
-    public override void OnDeinitializeMelon() => console?.Dispose();
+    public override void OnDeinitializeMelon()
+    {
+        RunCodeHud.Close();
+        RunCodeImportUI.Close();
+        RunCodeConfirmationUI.Close();
+        WorldSeedIntegration.ClearActive("mod shutdown");
+        console?.Dispose();
+    }
 
     public override void OnUpdate()
     {
+        WorldSeedIntegration.ObserveRun();
         inbox?.Poll();
+        RunCodeMenuFlow.Update();
+        RunCodeImportUI.Update();
+        RunCodeConfirmationUI.Update();
+        RunCodeHud.Update();
         try { console?.Update(); }
         catch (Exception ex) { console?.Dispose(); LoggerInstance.Warning($"Console input failed: {ex.Message}"); }
 

@@ -31,6 +31,12 @@ try
     Check(executor.ExecuteDetailed("disable animation rewards").Success && !settings.IsEnabled(AnimationCategory.Rewards) && settings.IsEnabled(AnimationCategory.CardSelection), "reward independent");
     Check(executor.ExecuteDetailed("disable animation combat-ui").Success && !settings.IsEnabled(AnimationCategory.CombatUi), "victory domain");
     Check(executor.ExecuteDetailed("enable animation rewards").Success && settings.IsEnabled(AnimationCategory.Rewards) && !settings.IsEnabled(AnimationCategory.CombatUi), "reward restore independent of victory");
+    RngTests.Run(Check);
+    CheckpointTests.Run(Check,directory);
+    SeedCommandTests.Run(Check,directory);
+    RunCodeTests.Run(Check);
+    RunConfigurationTests.Run(Check);
+    RunCodeSaveTests.Run(Check,directory);
     Console.WriteLine($"{passed} tests passed");
 }
 finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
