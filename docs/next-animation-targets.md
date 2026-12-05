@@ -11,3 +11,6 @@ Evidence: serialized popup inventory research/local/popup-inventory.txt and loca
 
 ## Implementation candidate
 Shared popup duration patch now handles selection and reward categories separately, including closing and initial selection waits. Hand and draw pile patch execution observed in logs; visual acceptance pending. VictoryLabel serialized event only invokes TextAnimatorController.DisplayText; hide its dedicated label object under combat-ui. Reward sequence capture scopes EquipmentDisplay reveal/discard and boss button show/hide state machines. Minimap advance yielded WaitForSeconds replaced with one frame; node/path durations shortened under transitions. Roaming timeline remains native pending complete asset track inspection. 19 independent tests pass; gameplay verification pending.
+
+## Validated roaming implementation
+RoamingAnimationPatch targets RoamingPhase.Activate only. After native context binding and activation callback, it evaluates the dedicated playing director in 1/30-second increments, then evaluates the end and stops it. The native stopped callback advances the encounter. A 60-second duration guard and asset identity check limit scope. User confirmed walking suppression works. Combat timelines remain untouched. Selection, victory, reward and minimap patches were previously validated.
