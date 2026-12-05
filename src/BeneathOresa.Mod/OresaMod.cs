@@ -11,7 +11,7 @@ namespace BeneathOresa.Mod;
 
 public sealed class OresaMod : MelonMod
 {
-    public const string Version = "0.2.2";
+    public const string Version = "0.3.0";
 
     private static MelonPreferences_Entry<bool>? fastPacing;
     internal static bool FastPacing => fastPacing?.Value ?? false;
@@ -22,6 +22,8 @@ public sealed class OresaMod : MelonMod
         fastPacing = category.CreateEntry("FastPacing", true, description: "Reduce non-battle animations; F8 toggles.");
         LoggerInstance.Msg($"Beneath Oresa Mod v{Version} initialized. Fast pacing: {FastPacing}; F8 toggles.");
     }
+
+    public override void OnLateUpdate() => CombatCardSequences.Flush();
 
     public override void OnUpdate()
     {

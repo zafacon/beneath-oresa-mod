@@ -45,7 +45,7 @@ internal static class CardPopupScope
 // Only these native components target UI rects, images or canvas groups.
 // The positive epsilon avoids division-by-zero in custom interpolation loops.
 // No global DOTween clock changes; preserve native start/end values and events.
-[HarmonyPatch]
+// Deferred for card-only testing: [HarmonyPatch]
 internal static class UiTweenPatch
 {
     private static readonly UiDuration animation = new();
@@ -81,7 +81,7 @@ internal static class UiTweenPatch
 
 // Delayed UI event callbacks within popups remain native; only remove their
 // configured cosmetic wait. Other GameEventListeners (including combat) are untouched.
-[HarmonyPatch(typeof(GameEventListener), "OnEventRaised")]
+// Deferred for card-only testing: [HarmonyPatch(typeof(GameEventListener), "OnEventRaised")]
 internal static class PopupEventWaitPatch
 {
     private static readonly UiDuration wait = new();
@@ -104,7 +104,7 @@ internal static class PopupEventWaitPatch
     }
 }
 
-[HarmonyPatch(typeof(DynamicPopup), "Initialize")]
+// Deferred for card-only testing: [HarmonyPatch(typeof(DynamicPopup), "Initialize")]
 internal static class CardPopupProbe
 {
     private static void Postfix(DynamicPopup __instance)
