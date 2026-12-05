@@ -23,7 +23,7 @@
 - GameoverScore and GameOverUI are scoring/UI candidates; Teamwork.CurrentScore is not assumed to be tournament score.
 
 ## Next steps
-Trace native call sites for SeedSystem and RunFactory, inspect menu and game-over flow, and identify asset IDs and save lifecycle. Establish read-only runtime probes in a separate development copy before modifying behavior. Test seed reproducibility including rewards and resume; signatures alone do not establish determinism. Define mode requirements before selecting a server architecture or implementing rules.
+Trace native call sites for SeedSystem and RunFactory, inspect menu and game-over flow, and identify asset IDs and save lifecycle. Establish read-only runtime probes in a separate development copy before modifying behavior. Test seed reproducibility including rewards and resume; signatures alone do not establish determinism. Define mod feature requirements before implementing behavior. No new gameplay mode or external service is assumed.
 
 ## Reference principles
-Use game-independent contracts, game-specific adapters, explicit capability availability, requested/applied/verified distinction, staged packaging, and isolated tests. Mirror-style scheduling and leaderboard service are optional pending mode requirements. No code copied from sibling repos.
+Use game-independent contracts, game-specific adapters, explicit capability availability, requested/applied/verified distinction, staged packaging, and isolated tests. Roguebook Mirror is a technical reference only; scheduling, leaderboards and an external service are not project requirements. No code copied from sibling repos.
