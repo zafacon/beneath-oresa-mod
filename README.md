@@ -1,6 +1,6 @@
 # Beneath Oresa Mod
 
-Independent research and development for a Beneath Oresa game mod. The initial feature target is independently configurable animation categories that disables all non-3D-battle animations and cosmetic transitions while preserving 3D battle animations at normal speed. A new gameplay mode is not a project requirement.
+Independent research and development for a Beneath Oresa game mod. The initial feature target is independently configurable animation categories for disabling non-3D-battle animations and cosmetic transitions while preserving 3D battle animations at normal speed. A new gameplay mode is not a project requirement.
 
 References: sibling repositories tower-dominion-toolkit (IL2CPP integration, model/runtime separation, commands, verification) and roguebook-mirror (run definitions, scheduling, persistence, optional service).
 
@@ -26,4 +26,22 @@ Build and deploy locally with `./scripts/deploy.sh` after closing the game. The 
 
 ## Repository
 
-Game Familiar is the primary Git remote. The GitHub mirror, when configured, uses a separate `github` remote. Push the main branch to each explicitly.
+Game Familiar is the primary Git remote. The GitHub mirror uses a separate `github` remote. Push the main branch to each explicitly.
+
+## How this was made
+
+Beneath Oresa Mod was developed collaboratively by **Pablo Castañeda** and **OpenAI's ChatGPT**. Pablo directed the feature design, defined the expected gameplay behavior, and tested changes in the running game. ChatGPT assisted with inspecting game interfaces, implementing the mod, debugging, documentation, and automated tests.
+
+- **Game integration:** The mod uses MelonLoader, Harmony patches, and the game's generated IL2CPP C# bindings to control cosmetic animation playback. It keeps game-specific integration separate from shared model contracts, capability modules, and console interfaces. The goal is to preserve native gameplay mechanics and 3D battle animations at their original speed.
+- **Iterative gameplay testing:** Features were implemented in small increments and checked in live runs, including startup animations, ammo display, combat card-selection popups, victory presentation, card and equipment rewards, minimap progression, and walking between encounters. The in-game console provides independent animation controls.
+- **Automated verification:** Automated tests cover game-independent contracts, command parsing, category independence, and settings persistence. Live game testing remains necessary for Unity UI, IL2CPP runtime patches, and gameplay regressions. The [v0.3.0 checklist](docs/v0.3.0-checklist.md) distinguishes validated features from remaining work.
+
+This is an independent community mod, not an official Beneath Oresa project. **Review the code before using it**, as with any third-party mod; issues and corrections are welcome.
+
+## License
+
+MIT © 2026 Game Familiar. See [LICENSE](LICENSE) and [third-party notices](THIRD-PARTY-NOTICES.md).
+
+## Source and compatibility
+
+This project is an independent community modification, not affiliated with the game's developers. It does not include Beneath Oresa, MelonLoader, or proprietary game assemblies. Building the game adapter requires a local game installation with generated IL2CPP assemblies. Development and live validation have used Beneath Oresa 1.1.5 with MelonLoader 0.7.3. Compatibility with other versions is not guaranteed.
