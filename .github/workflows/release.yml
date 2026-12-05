@@ -1,6 +1,8 @@
 name: Publish GitHub Release
 on:
   push:
+    branches: [main]
+    paths: ['.github/release-request']
     tags:
       - 'v*'
   workflow_dispatch:
@@ -15,18 +17,33 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
+      - name: Check out explicit release request
+        if: github.event_name == 'push' && github.ref_type == 'branch'
+        uses: actions/checkout@v4
+        with:
+          path: request
+          persist-credentials: false
       - name: Check out release assets
         uses: actions/checkout@v4
         with:
           ref: release-assets
+          path: assets
           persist-credentials: false
       - name: Publish versioned release
+        working-directory: assets
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          VERSION: ${{ inputs.version || github.ref_name }}
+          VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
+          if [[ -z "$VERSION" ]]; then
+            if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+              VERSION="$GITHUB_REF_NAME"
+            else
+              VERSION="$(cat ../request/.github/release-request)"
+            fi
+          fi
           [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]
           archive="BeneathOresaMod-${VERSION}.zip"
           (cd "$VERSION" && sha256sum -c "$archive.sha256")
