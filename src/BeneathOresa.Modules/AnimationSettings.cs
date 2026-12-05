@@ -9,11 +9,12 @@ public sealed class AnimationSettings : IAnimationState
     {
         new AnimationDefinition(AnimationCategory.Cards, "cards", "card movement sequences and hand snap; partial"),
         new AnimationDefinition(AnimationCategory.CardSelection, "card-selection", "popup background dissolve; user verified"),
-        new AnimationDefinition(AnimationCategory.Ammo, "ammo", "load/unload/fire display sequences; gameplay verification pending"),
+        new AnimationDefinition(AnimationCategory.Ammo, "ammo", "load/unload/fire display sequences; user verified"),
         new AnimationDefinition(AnimationCategory.CombatUi, "combat-ui", "not yet patched"),
         new AnimationDefinition(AnimationCategory.Rewards, "rewards", "not yet independently patched"),
         new AnimationDefinition(AnimationCategory.Transitions, "transitions", "screen fades; partial"),
-        new AnimationDefinition(AnimationCategory.Menus, "menus", "menu deactivation delay; partial")
+        new AnimationDefinition(AnimationCategory.Menus, "menus", "menu deactivation delay; partial"),
+        new AnimationDefinition(AnimationCategory.Startup, "startup", "startup logo, optional opening cinematic and menu swipe; user verified")
     });
     private readonly string path;
     private HashSet<AnimationCategory> disabled;

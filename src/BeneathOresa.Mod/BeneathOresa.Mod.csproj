@@ -8,6 +8,8 @@
     <OresaGamePath Condition="'$(OresaGamePath)' == ''">/home/downloads/SteamLibrary/steamapps/common/Beneath Oresa</OresaGamePath>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="Il2CppUniTask"><HintPath>$(OresaGamePath)/MelonLoader/Il2CppAssemblies/Il2CppUniTask.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.VideoModule"><HintPath>$(OresaGamePath)/MelonLoader/Il2CppAssemblies/UnityEngine.VideoModule.dll</HintPath><Private>false</Private></Reference>
     <ProjectReference Include="../BeneathOresa.Interfaces.Console/BeneathOresa.Interfaces.Console.csproj" />
     <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(OresaGamePath)/MelonLoader/Il2CppAssemblies/UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="MelonLoader"><HintPath>$(OresaGamePath)/MelonLoader/net6/MelonLoader.dll</HintPath><Private>false</Private></Reference>

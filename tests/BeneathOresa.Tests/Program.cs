@@ -26,6 +26,8 @@ try
     Check(!new AnimationSettings(Path.Combine(directory,"legacy-off.json"), false).IsEnabled(AnimationCategory.Cards) == false, "legacy off migration");
     Check(executor.ExecuteDetailed("disable animation ammo").Success && !settings.IsEnabled(AnimationCategory.Ammo) && settings.IsEnabled(AnimationCategory.Cards), "ammo independent");
     Check(executor.ExecuteDetailed("enable animation ammo").Success && settings.IsEnabled(AnimationCategory.Ammo), "restore ammo");
+    Check(executor.ExecuteDetailed("disable animation startup").Success && !settings.IsEnabled(AnimationCategory.Startup) && settings.IsEnabled(AnimationCategory.Transitions), "startup independent");
+    Check(executor.ExecuteDetailed("enable animation startup").Success && settings.IsEnabled(AnimationCategory.Startup), "restore startup");
     Console.WriteLine($"{passed} tests passed");
 }
 finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
