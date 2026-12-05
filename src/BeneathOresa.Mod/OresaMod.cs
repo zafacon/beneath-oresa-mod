@@ -3,6 +3,8 @@ using HarmonyLib;
 using MelonLoader;
 using Il2Cpp;
 using UnityEngine;
+using BeneathOresa.Model;
+using BeneathOresa.Modules;
 
 [assembly: MelonInfo(typeof(BeneathOresa.Mod.OresaMod), "Beneath Oresa Mod", BeneathOresa.Mod.OresaMod.Version, "Game Familiar")]
 [assembly: MelonGame("Broken Spear Inc", "beneath-oresa")]
@@ -13,24 +15,43 @@ public sealed class OresaMod : MelonMod
 {
     public const string Version = "0.3.0";
 
-    private static MelonPreferences_Entry<bool>? fastPacing;
-    internal static bool FastPacing => fastPacing?.Value ?? false;
+    private static AnimationSettings? animations;
+    private CanonicalCommandExecutor? commands;
+    private OresaConsoleOverlay? console;
+    private CommandInbox? inbox;
+    internal static bool Suppress(AnimationCategory category) => animations != null && !animations.IsEnabled(category);
 
     public override void OnInitializeMelon()
     {
         var category = MelonPreferences.CreateCategory("BeneathOresaMod");
-        fastPacing = category.CreateEntry("FastPacing", true, description: "Reduce non-battle animations; F8 toggles.");
-        LoggerInstance.Msg($"Beneath Oresa Mod v{Version} initialized. Fast pacing: {FastPacing}; F8 toggles.");
+        var legacy = category.CreateEntry("FastPacing", true, description: "Legacy migration value; animation settings now in BeneathOresa/animations.json.");
+        string directory = Path.Combine(MelonLoader.Utils.MelonEnvironment.UserDataDirectory, "BeneathOresa");
+        try
+        {
+            animations = new AnimationSettings(Path.Combine(directory, "animations.json"), legacy.Value);
+            var grammar = AnimationCommands.Create(animations);
+            commands = new CanonicalCommandExecutor(grammar);
+            console = new OresaConsoleOverlay(commands, grammar);
+            inbox = new CommandInbox(directory, commands);
+            LoggerInstance.Msg($"Beneath Oresa Mod v{Version} initialized. Backtick opens console.");
+        }
+        catch (Exception ex) { LoggerInstance.Error($"Animation configuration unavailable; native playback retained: {ex}"); animations = null; }
     }
 
     public override void OnLateUpdate() => CombatCardSequences.Flush();
+    public override void OnGUI()
+    {
+        try { console?.Draw(); }
+        catch (Exception ex) { console?.Dispose(); LoggerInstance.Warning($"Console rendering failed: {ex.Message}"); }
+    }
+    public override void OnDeinitializeMelon() => console?.Dispose();
 
     public override void OnUpdate()
     {
-        if (fastPacing == null || !Input.GetKeyDown(KeyCode.F8)) return;
-        fastPacing.Value = !fastPacing.Value;
-        MelonPreferences.Save();
-        LoggerInstance.Msg($"Fast pacing: {FastPacing} (saved).");
+        inbox?.Poll();
+        try { console?.Update(); }
+        catch (Exception ex) { console?.Dispose(); LoggerInstance.Warning($"Console input failed: {ex.Message}"); }
+
     }
 }
 

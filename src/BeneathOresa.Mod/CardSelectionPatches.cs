@@ -18,7 +18,7 @@ internal sealed class UiDuration
         int id = component.GetInstanceID();
         float original = originals.TryGetValue(id, out var prior)
             && prior.Pointer == component.Pointer && current == prior.Applied ? prior.Original : current;
-        float target = OresaMod.FastPacing && original > 0 ? (removeWait ? 0f : Math.Min(original, 0.0001f)) : original;
+        float target = OresaMod.Suppress(BeneathOresa.Model.AnimationCategory.CardSelection) && original > 0 ? (removeWait ? 0f : Math.Min(original, 0.0001f)) : original;
         if (target != original) originals[id] = (component.Pointer, original, target);
         else originals.Remove(id);
         return target;

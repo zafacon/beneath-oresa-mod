@@ -11,7 +11,7 @@ internal static class Pacing
 {
     internal const float MinimumTransition = 0.05f;
     internal static float Shorten(float duration) =>
-        OresaMod.FastPacing && duration > MinimumTransition ? MinimumTransition : duration;
+        OresaMod.Suppress(BeneathOresa.Model.AnimationCategory.Transitions) && duration > MinimumTransition ? MinimumTransition : duration;
 }
 
 [HarmonyPatch(typeof(SceneLoader), "FadeIn")]
@@ -66,7 +66,7 @@ internal static class MenuDelayPatch
         float current = __instance.deactivationDelay;
         float original = values.TryGetValue(id, out var previous) && current == previous.Applied
             ? previous.Original : current;
-        float desired = Pacing.Shorten(original);
+        float desired = OresaMod.Suppress(BeneathOresa.Model.AnimationCategory.Menus) && original > Pacing.MinimumTransition ? Pacing.MinimumTransition : original;
         __instance.deactivationDelay = desired;
         if (desired != original) values[id] = (original, desired);
         else values.Remove(id);

@@ -7,3 +7,13 @@ References: sibling repositories tower-dominion-toolkit (IL2CPP integration, mod
 Start with [initial inspection](docs/initial-inspection.md). Generated game metadata stays local under research/local; no game binaries or assets are distributed. MelonLoader and the v0.1.0 version-label smoke test are installed locally; see [loader smoke test](docs/loader-smoke-test.md).
 
 See [pacing investigation](docs/pacing.md) for the initial candidate inventory and safety boundaries.
+
+## Console (v0.3.0)
+
+Press backtick to open the console. Use `help animation`, `status animation`,
+`disable animation ammo`, `enable animation ammo`, or `disable animation all`.
+Enabled means native animation playback; disabled means suppression of the
+implemented cosmetic patches. 3D combat animations are excluded.
+Settings persist in UserData/BeneathOresa/animations.json. F8 is no longer bound.
+
+Run independent tests: `dotnet run --project tests/BeneathOresa.Tests -c Release`.

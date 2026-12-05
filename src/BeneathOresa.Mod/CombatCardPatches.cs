@@ -51,7 +51,29 @@ internal static class CardActionPlaybackPatch
 
     private static void Prefix(out bool __state)
     {
-        __state = OresaMod.FastPacing;
+        __state = OresaMod.Suppress(BeneathOresa.Model.AnimationCategory.Cards);
+        if (__state) CombatCardSequences.Depth++;
+    }
+    private static Exception? Finalizer(Exception? __exception, bool __state)
+    {
+        if (__state) CombatCardSequences.Depth--;
+        return __exception;
+    }
+}
+
+// Ammo display sequences are presentation-only. Keep completion callbacks,
+// including destruction of spent ammo indicators.
+[HarmonyPatch]
+internal static class AmmoDisplayPlaybackPatch
+{
+    private static IEnumerable<MethodBase> TargetMethods()
+    {
+        foreach (var name in new[] { "Load", "Unload", "Fire" })
+            yield return AccessTools.DeclaredMethod(typeof(AmmoDisplay), name);
+    }
+    private static void Prefix(out bool __state)
+    {
+        __state = OresaMod.Suppress(BeneathOresa.Model.AnimationCategory.Ammo);
         if (__state) CombatCardSequences.Depth++;
     }
     private static Exception? Finalizer(Exception? __exception, bool __state)
@@ -83,7 +105,7 @@ internal static class CardHandSnapPatch
 {
     private static void Postfix(CardAnimation __instance)
     {
-        if (!OresaMod.FastPacing) return;
+        if (!OresaMod.Suppress(BeneathOresa.Model.AnimationCategory.Cards)) return;
         try
         {
             if (!__instance._autoLayoutEnabled || __instance.rectTransform == null) return;

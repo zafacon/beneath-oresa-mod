@@ -3,10 +3,13 @@
     <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>BeneathOresaMod</AssemblyName>
     <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
     <Version>0.3.0</Version>
     <OresaGamePath Condition="'$(OresaGamePath)' == ''">/home/downloads/SteamLibrary/steamapps/common/Beneath Oresa</OresaGamePath>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../BeneathOresa.Interfaces.Console/BeneathOresa.Interfaces.Console.csproj" />
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(OresaGamePath)/MelonLoader/Il2CppAssemblies/UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="MelonLoader"><HintPath>$(OresaGamePath)/MelonLoader/net6/MelonLoader.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="0Harmony"><HintPath>$(OresaGamePath)/MelonLoader/net6/0Harmony.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Il2CppInterop.Runtime"><HintPath>$(OresaGamePath)/MelonLoader/net6/Il2CppInterop.Runtime.dll</HintPath><Private>false</Private></Reference>
