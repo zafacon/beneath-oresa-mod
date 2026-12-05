@@ -1,0 +1,37 @@
+name: Publish GitHub Release
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Existing version tag
+        required: true
+        type: string
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out release assets
+        uses: actions/checkout@v4
+        with:
+          ref: release-assets
+          persist-credentials: false
+      - name: Publish versioned release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version || github.ref_name }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]
+          archive="BeneathOresaMod-${VERSION}.zip"
+          (cd "$VERSION" && sha256sum -c "$archive.sha256")
+          flags=()
+          case "$VERSION" in *-*) flags+=(--prerelease);; esac
+          gh release create "$VERSION" "$VERSION/$archive" "$VERSION/$archive.sha256" \
+            --verify-tag --title "Beneath Oresa Mod $VERSION" \
+            --notes-file "$VERSION/RELEASE_NOTES.md" "${flags[@]}"
