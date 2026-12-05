@@ -13,7 +13,7 @@ namespace BeneathOresa.Mod;
 
 public sealed class OresaMod : MelonMod
 {
-    public const string Version = "0.3.0";
+    public const string Version = "0.3.0-alpha.1";
 
     private static AnimationSettings? animations;
     private static CanonicalCommandExecutor? commands;

@@ -8,6 +8,10 @@ Start with [initial inspection](docs/initial-inspection.md). Generated game meta
 
 See [pacing investigation](docs/pacing.md) for the initial candidate inventory and safety boundaries.
 
+## Public alpha
+
+See [alpha installation, limitations and testing instructions](docs/alpha-release.md).
+
 ## Console (v0.3.0)
 
 Press backtick to open the console. Use `help animation`, `status animation`,

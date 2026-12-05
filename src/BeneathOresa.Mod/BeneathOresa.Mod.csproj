@@ -4,7 +4,7 @@
     <AssemblyName>BeneathOresaMod</AssemblyName>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>0.3.0</Version>
+    <Version>0.3.0-alpha.1</Version>
     <OresaGamePath Condition="'$(OresaGamePath)' == ''">/home/downloads/SteamLibrary/steamapps/common/Beneath Oresa</OresaGamePath>
   </PropertyGroup>
   <ItemGroup>
