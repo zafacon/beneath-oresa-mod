@@ -33,3 +33,12 @@ After establishing an isolated development installation and loader compatibility
 - Scene loading, fight setup, damage, card effects, rewards, progression and save/resume remain correct.
 - Compare time from completed encounter to next actionable screen, and combat setup to first actionable turn, against unmodified runs.
 - Verify vanilla behavior with each feature disabled and regression-test several consecutive encounters.
+
+## v0.2.0 — first runtime candidate (2026-12-05)
+- Master switch: F8, persisted through MelonPreferences category BeneathOresaMod, entry FastPacing, default true.
+- SceneLoader.FadeIn: clamp positive duration above 0.05 seconds.
+- BlackFadeUI FadeIn/FadeOut and async variants: clamp duration; retain original per component for restoration on next fade with fast pacing off.
+- MenuSceneGenericPhase.Close: clamp deactivation delay with equivalent restoration on next close.
+- No global speed, card animation, roaming, reward or combat timeline patches.
+- Build succeeded without warnings or errors; deployed to actual Steam installation with game closed, backed up v0.1.0. Startup log confirms v0.2.0 initialized and label patched. F8, persistence, transition completion and combat regression still need user testing. Existing in-flight transitions are not retroactively restored; component instance ID tracking is provisional.
+- Next: verify each candidate in live menu/run, then expand to UI tweens and card animations with native completion intact. True zero-duration paths not yet validated.
