@@ -1,6 +1,8 @@
 # Pacing improvements — initial feature target (2026-12-05)
 
-Goal: remove or shorten selected cosmetic transitions and animations that slow gameplay, without changing game rules, state, RNG, rewards, scoring, or persistence. Preserve player input and completion callbacks. Prefer individually configurable changes; do not use global timeScale or blanket tween/timeline skipping.
+Goal: when the initial mod is enabled, disable all animations and cosmetic transitions except 3D battle animations, which remain at vanilla speed. When disabled, preserve vanilla pacing. Non-battle includes menus, fades, card UI movement, reward reveals, progression displays, and between-encounter roaming. Preserve game rules, state, RNG, rewards, scoring, persistence, input and completion callbacks. Use one user-facing master toggle initially; internal category switches may assist diagnostics. Do not use global timeScale or blanket tween/timeline skipping.
+
+Scope clarification: preserve 3D battle cinematics, attacks, counterattacks, movement, deaths, and associated battle effects. Conservatively preserve fight-opening 3D cinematics until their classification is confirmed; UI overlays during battle remain eligible for removal. True loading and gameplay synchronization are not cosmetic delays. Where an immediate completion path is unsafe, use the shortest verified safe duration and record the exception rather than silently treating it as a complete skip.
 
 ## Static candidate inventory
 | Candidate | Evidence | Proposed investigation |
@@ -22,9 +24,11 @@ Goal: remove or shorten selected cosmetic transitions and animations that slow g
 TimelineBaseAction.SetControlsAndImpactMarker takes Damage and Character. SetDelegateAndSkipMarkers takes TaskNode delegates. MarkerHandler.OnDelegateActionMarkerTrigger, OnSkipMarkerTrigger, ResolveNext, and DelegatesCompleted indicate that timelines may carry game logic. Never assume that jumping to the end, disabling a director, or bypassing an async action is cosmetic. FightEndState.WaitForLastDeadCharacterAnimation is also a later target due to lifecycle dependencies. WaitNode.Resolve is a general behavior node, not a safe global target.
 
 ## First implementation candidate
-After establishing an isolated development installation and loader compatibility, instrument scene and black fades, roaming, and fight opening. Record start/end timestamps, requested duration, scene/phase, and input readiness. Select the first actual bottleneck using a vanilla baseline and user feedback. Start with shortened fades (e.g. 0.1 seconds as an experimental value), not zero-duration or skipped callbacks. Keep options independently disableable. No feature patch is implemented or runtime tested yet.
+After establishing an isolated development installation and loader compatibility, instrument scene and black fades, roaming, and fight opening. Record start/end timestamps, requested duration, scene/phase, and input readiness. Select the first actual bottleneck using a vanilla baseline and user feedback. Start with shortened fades (e.g. 0.1 seconds as an experimental value), then verify immediate completion paths. Preserve 3D battle animation speed. Expose one master toggle; use independent internal switches for diagnosis. No feature patch is implemented or runtime tested yet.
 
 ## Acceptance criteria
+- All non-battle animation categories are inventoried and disabled when the master toggle is enabled, except documented technical limitations.
+- 3D battle animations play normally; compare timing and visual behavior against vanilla.
 - Original transitions complete once, input returns, no softlock or residual black overlay.
 - Scene loading, fight setup, damage, card effects, rewards, progression and save/resume remain correct.
 - Compare time from completed encounter to next actionable screen, and combat setup to first actionable turn, against unmodified runs.
