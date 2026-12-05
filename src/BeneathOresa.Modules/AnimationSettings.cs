@@ -8,11 +8,11 @@ public sealed class AnimationSettings : IAnimationState
     public static IReadOnlyList<AnimationDefinition> Definitions { get; } = Array.AsReadOnly(new[]
     {
         new AnimationDefinition(AnimationCategory.Cards, "cards", "card movement sequences and hand snap; partial"),
-        new AnimationDefinition(AnimationCategory.CardSelection, "card-selection", "popup background dissolve; user verified"),
+        new AnimationDefinition(AnimationCategory.CardSelection, "card-selection", "selection popup presentation; user verified"),
         new AnimationDefinition(AnimationCategory.Ammo, "ammo", "load/unload/fire display sequences; user verified"),
-        new AnimationDefinition(AnimationCategory.CombatUi, "combat-ui", "not yet patched"),
-        new AnimationDefinition(AnimationCategory.Rewards, "rewards", "not yet independently patched"),
-        new AnimationDefinition(AnimationCategory.Transitions, "transitions", "screen fades; partial"),
+        new AnimationDefinition(AnimationCategory.CombatUi, "combat-ui", "victory label suppression; user verified"),
+        new AnimationDefinition(AnimationCategory.Rewards, "rewards", "card/AQ/boss popup presentation and reward sequences; user verified"),
+        new AnimationDefinition(AnimationCategory.Transitions, "transitions", "screen fades and minimap progression; partial"),
         new AnimationDefinition(AnimationCategory.Menus, "menus", "menu deactivation delay; partial"),
         new AnimationDefinition(AnimationCategory.Startup, "startup", "startup logo, optional opening cinematic and menu swipe; user verified")
     });

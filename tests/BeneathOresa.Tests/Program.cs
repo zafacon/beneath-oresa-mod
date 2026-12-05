@@ -19,7 +19,7 @@ try
     Check(!executor.ExecuteDetailed("disable animation cards extra").Success && settings.IsEnabled(AnimationCategory.Cards), "reject extra args");
     Check(executor.ExecuteDetailed("disable animation all").Success && AnimationSettings.Definitions.All(d => !settings.IsEnabled(d.Category)), "disable all");
     Check(executor.ExecuteDetailed("enable animation all").Success && AnimationSettings.Definitions.All(d => settings.IsEnabled(d.Category)), "enable all");
-    Check(executor.Execute("status animation").Contains("combat-ui: on | not yet patched"), "truthful coverage");
+    Check(executor.Execute("status animation").Contains("combat-ui: on | victory label suppression"), "truthful coverage");
     Check(executor.Execute("help animation").Contains("enable animation"), "shared help");
     var completion = new ConsoleCommandAssistance(grammar).Complete("disable animation card-s", 24);
     Check(completion.Text.Contains("card-selection"), "category completion");
@@ -28,6 +28,9 @@ try
     Check(executor.ExecuteDetailed("enable animation ammo").Success && settings.IsEnabled(AnimationCategory.Ammo), "restore ammo");
     Check(executor.ExecuteDetailed("disable animation startup").Success && !settings.IsEnabled(AnimationCategory.Startup) && settings.IsEnabled(AnimationCategory.Transitions), "startup independent");
     Check(executor.ExecuteDetailed("enable animation startup").Success && settings.IsEnabled(AnimationCategory.Startup), "restore startup");
+    Check(executor.ExecuteDetailed("disable animation rewards").Success && !settings.IsEnabled(AnimationCategory.Rewards) && settings.IsEnabled(AnimationCategory.CardSelection), "reward independent");
+    Check(executor.ExecuteDetailed("disable animation combat-ui").Success && !settings.IsEnabled(AnimationCategory.CombatUi), "victory domain");
+    Check(executor.ExecuteDetailed("enable animation rewards").Success && settings.IsEnabled(AnimationCategory.Rewards) && !settings.IsEnabled(AnimationCategory.CombatUi), "reward restore independent of victory");
     Console.WriteLine($"{passed} tests passed");
 }
 finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
