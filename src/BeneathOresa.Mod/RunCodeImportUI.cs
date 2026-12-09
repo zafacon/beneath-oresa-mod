@@ -39,6 +39,7 @@ internal static class RunCodeImportUI
     private static TextMeshProUGUI? error;
     private static Button? launch;
     private static TMP_FontAsset? font;
+    private static NativeMenuSkin? skin;
     private static readonly List<UnityAction> listeners=new();
     private static readonly List<(Selectable control,bool enabled)> blocked=new();
 
@@ -60,17 +61,18 @@ internal static class RunCodeImportUI
         var r=Rect(name,parent,min,max,Vector2.zero,Vector2.zero);
         var t=Add<TextMeshProUGUI>(r.gameObject);
         t.font=font; t.text=content; t.fontSize=size;
-        t.alignment=TextAlignmentOptions.Center;
+        NativeMenuSkin.Align(t);
         t.raycastTarget=false;
         return t;
     }
 
-    private static Button Button(string name,Transform parent,Vector2 min,Vector2 max,Action action)
+    private static Button Button(string name,Transform parent,Vector2 min,Vector2 max,Action action,bool styled=false)
     {
         var r=Rect(name,parent,min,max,new Vector2(4,4),new Vector2(-4,-4));
         var image=Add<Image>(r.gameObject);
         image.color=new Color(.27f,.23f,.18f,1);
         var b=Add<Button>(r.gameObject); b.targetGraphic=image;
+        if(styled)skin!.Button(b,image);
         Text("Label",r,name,22,Vector2.zero,Vector2.one);
         UnityAction callback=(UnityAction)(()=>action());
         listeners.Add(callback); b.onClick.AddListener(callback);
@@ -84,7 +86,7 @@ internal static class RunCodeImportUI
         {
             var ui=Resources.FindObjectsOfTypeAll(Il2CppInterop.Runtime.Il2CppType.Of<ResumeRunUI>())
                 .Select(x=>x.TryCast<ResumeRunUI>()).Single(x=>x!=null && x.gameObject.activeInHierarchy)!;
-            font=ui._newGameButtonLabel.font;
+            font=ui._newGameButtonLabel.font;skin=new NativeMenuSkin();
             // Independent screen-space canvas, no inherited opacity or clipping.
             root=new GameObject("OresaImportCanvas",Il2CppInterop.Runtime.Il2CppType.Of<RectTransform>());
             var r=root.transform.Cast<RectTransform>();
@@ -133,28 +135,29 @@ internal static class RunCodeImportUI
             panel=p.gameObject;
             var backdrop=Add<Image>(panel); backdrop.color=new Color(0,0,0,.78f);
             var body=Rect("Dialog",p,new Vector2(.5f,.5f),new Vector2(.5f,.5f),
-                new Vector2(-260,-155),new Vector2(260,155));
-            Add<Image>(body.gameObject).color=new Color(.10f,.12f,.15f,1);
-            Text("Title",body,"Import run",30,new Vector2(0,.77f),Vector2.one);
-            Text("Hint",body,"Enter a six-character run code.",20,new Vector2(.03f,.61f),new Vector2(.97f,.78f));
-            var field=Rect("Input",body,new Vector2(.07f,.40f),new Vector2(.69f,.60f),Vector2.zero,Vector2.zero);
+                new Vector2(-340,-220),new Vector2(340,220));
+            skin.Panel(Add<Image>(body.gameObject));
+            Text("Title",body,"Import run",30,new Vector2(.10f,.79f),new Vector2(.90f,.91f));
+            Text("Hint",body,"Enter a six-character run code.",20,new Vector2(.10f,.64f),new Vector2(.90f,.76f));
+            var field=Rect("Input",body,new Vector2(.10f,.43f),new Vector2(.65f,.57f),Vector2.zero,Vector2.zero);
             var fieldImage=Add<Image>(field.gameObject); fieldImage.color=new Color(.19f,.21f,.25f,1);
             var viewport=Rect("Viewport",field,Vector2.zero,Vector2.one,new Vector2(8,5),new Vector2(-8,-5));
             Add<RectMask2D>(viewport.gameObject);
             var value=Text("Value",viewport,"",28,Vector2.zero,Vector2.one);
-            value.alignment=TextAlignmentOptions.MidlineLeft;
+            NativeMenuSkin.Align(value,true);
             var placeholder=Text("Placeholder",viewport,"Run code",24,Vector2.zero,Vector2.one);
-            placeholder.color=new Color(.65f,.65f,.65f,1);
+            NativeMenuSkin.Align(placeholder,true);placeholder.color=new Color(.65f,.65f,.65f,1);
             input=Add<TMP_InputField>(field.gameObject);
             input.targetGraphic=fieldImage; input.textViewport=viewport;
             input.textComponent=value; input.placeholder=placeholder;
             input.lineType=TMP_InputField.LineType.SingleLine;
+            skin.Field(fieldImage,input);
             input.characterLimit=0; // reject malformed input instead of silently truncating it
-            Button("Paste",body,new Vector2(.70f,.40f),new Vector2(.94f,.60f),Paste);
-            error=Text("Error",body,"",18,new Vector2(.05f,.17f),new Vector2(.95f,.39f));
+            Button("Paste",body,new Vector2(.69f,.43f),new Vector2(.90f,.57f),Paste,true);
+            error=Text("Error",body,"",18,new Vector2(.10f,.29f),new Vector2(.90f,.40f));
             error.color=new Color(1,.65f,.5f,1); error.enableAutoSizing=true; error.fontSizeMin=12; error.fontSizeMax=18;
-            Button("Back",body,new Vector2(.06f,.025f),new Vector2(.48f,.17f),Hide);
-            Button("Go",body,new Vector2(.52f,.025f),new Vector2(.94f,.17f),Go);
+            Button("Back",body,new Vector2(.10f,.10f),new Vector2(.44f,.23f),Hide,true);
+            Button("Go",body,new Vector2(.56f,.10f),new Vector2(.90f,.23f),Go,true);
             panel.SetActive(false);
             Canvas.ForceUpdateCanvases();
             var position=RectTransformUtility.WorldToScreenPoint(canvas.worldCamera,entry.position);
@@ -389,7 +392,7 @@ internal static class RunCodeImportUI
         importIcon=null; nativeIcon=null; iconAttempted=false;
         continueRect=null; newGameRect=null; continueLabel=null;
         if(root!=null) { root.SetActive(false); UnityEngine.Object.Destroy(root); }
-        root=null; panel=null; input=null; error=null; launch=null; font=null;
+        root=null; panel=null; input=null; error=null; launch=null; font=null;skin=null;
         listeners.Clear();
         entryRect=null; nativeLabel=null; importLabel=null;
     }

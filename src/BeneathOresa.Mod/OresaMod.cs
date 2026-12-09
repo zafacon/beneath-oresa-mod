@@ -13,9 +13,10 @@ namespace BeneathOresa.Mod;
 
 public sealed class OresaMod : MelonMod
 {
-    public const string Version = "0.3.0-alpha.1";
+    public const string Version = "0.3.0-alpha.2";
 
     private static AnimationSettings? animations;
+    internal static IAnimationState? AnimationState => animations;
     private static CanonicalCommandExecutor? commands;
     internal static CommandOutcome ExecuteUiCommand(string text) => commands?.ExecuteDetailed(text) ?? CommandOutcome.Failure("Command service unavailable.");
     private OresaConsoleOverlay? console;
@@ -66,6 +67,7 @@ public sealed class OresaMod : MelonMod
         inbox?.Poll();
         RunCodeMenuFlow.Update();
         RunCodeImportUI.Update();
+        AnimationOptionsUI.Update();
         RunCodeConfirmationUI.Update();
         RunCodeHud.Update();
         try { console?.Update(); }

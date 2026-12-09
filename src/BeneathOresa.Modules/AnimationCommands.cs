@@ -7,7 +7,7 @@ public static class AnimationCommands
     public static CommandGrammar Create(IAnimationState state)
     {
         var grammar = new CommandGrammar();
-        grammar.RegisterDomain(new("animation", "Control cosmetic animation playback; never 3D battle animations."));
+        grammar.RegisterDomain(new("animation", "Control cosmetic animations and identified selection maneuvers; attack timelines stay native."));
         var options = AnimationSettings.Definitions.Select(d => d.Name).Append("all").ToArray();
         foreach (var verb in new[] { "enable", "disable" })
         {

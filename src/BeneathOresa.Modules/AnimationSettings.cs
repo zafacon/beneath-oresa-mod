@@ -7,14 +7,17 @@ public sealed class AnimationSettings : IAnimationState
 {
     public static IReadOnlyList<AnimationDefinition> Definitions { get; } = Array.AsReadOnly(new[]
     {
-        new AnimationDefinition(AnimationCategory.Cards, "cards", "card movement sequences and hand snap; partial"),
+        new AnimationDefinition(AnimationCategory.Cards, "cards", "card movement and counterattack charge feedback accelerated 3x; discard-to-hand return 5x; native callbacks retained"),
         new AnimationDefinition(AnimationCategory.CardSelection, "card-selection", "selection popup presentation; user verified"),
         new AnimationDefinition(AnimationCategory.Ammo, "ammo", "load/unload/fire display sequences; user verified"),
         new AnimationDefinition(AnimationCategory.CombatUi, "combat-ui", "victory label suppression; user verified"),
-        new AnimationDefinition(AnimationCategory.Rewards, "rewards", "card/AQ/boss popup presentation and reward sequences; user verified"),
-        new AnimationDefinition(AnimationCategory.Transitions, "transitions", "screen fades, minimap progression and roaming timeline; roaming user verified"),
-        new AnimationDefinition(AnimationCategory.Menus, "menus", "menu deactivation delay; partial"),
-        new AnimationDefinition(AnimationCategory.Startup, "startup", "startup logo, optional opening cinematic and menu swipe; user verified")
+        new AnimationDefinition(AnimationCategory.Rewards, "rewards", "card/AQ/boss popup presentation and accelerated equipment sequences and initial boss reveal; boss button native"),
+        new AnimationDefinition(AnimationCategory.Transitions, "transitions", "screen fades, encounter choice UI, minimap progression and roaming timeline; roaming user verified"),
+        new AnimationDefinition(AnimationCategory.Menus, "menus", "menu deactivation delay and pause popup transitions"),
+        new AnimationDefinition(AnimationCategory.Startup, "startup", "startup logo, optional opening cinematic and menu swipe; user verified"),
+        new AnimationDefinition(AnimationCategory.CardHover, "card-hover", "instant hand hover layout and card/upgrade preview feedback; independent of movement"),
+        new AnimationDefinition(AnimationCategory.Tooltips, "tooltips", "enemy name and keyword hover delays; simple tooltip fade acceleration"),
+        new AnimationDefinition(AnimationCategory.SelectionManeuvers, "selection-maneuvers", "3x playback for explicitly identified card selection maneuvers; native timeline markers retained")
     });
     private readonly string path;
     private HashSet<AnimationCategory> disabled;

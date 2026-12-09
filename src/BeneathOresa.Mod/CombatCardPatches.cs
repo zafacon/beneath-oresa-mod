@@ -9,12 +9,15 @@ using UnityEngine;
 
 namespace BeneathOresa.Mod;
 
-// Capture only sequences created synchronously inside the native card animation
-// Play implementations. Complete on the next frame, after native bookkeeping,
-// rather than re-entering card logic from inside Play.
+// Keep ammo completion separate from native accelerated card movement.
+// Never force-complete card movement: its feedback and callbacks must play.
 internal static class CombatCardSequences
 {
     [ThreadStatic] internal static int Depth;
+    [ThreadStatic] internal static int MovementDepth;
+    internal const float MovementSpeed = 3f;
+    internal const float ReturnSpeed = 5f;
+    [ThreadStatic] internal static int ReturnDepth;
     internal static readonly List<(Sequence Tween, int Frame)> Pending = new();
 
     internal static void Flush()
@@ -45,18 +48,22 @@ internal static class CardActionPlaybackPatch
             typeof(InsertCardToDrawPileAnimation), typeof(InsertCardToDiscardPileAnimation),
             typeof(RemoveCardFromHandAnimation), typeof(RemoveCardFromDrawPileAnimation),
             typeof(RemoveCardFromDiscardPileAnimation), typeof(ReturnCardAnimation),
-            typeof(ShuffleCardFromHandAnimation), typeof(ShuffleCardFromDiscardPileAnimation) })
+            typeof(ShuffleCardFromHandAnimation), typeof(ShuffleCardFromDiscardPileAnimation),
+            typeof(IncreaseCounterattackLoadAnimation) })
             yield return AccessTools.DeclaredMethod(type, "Play");
     }
 
-    private static void Prefix(out bool __state)
+    private static void Prefix(MethodBase __originalMethod, out (bool Movement, bool Return) __state)
     {
-        __state = OresaMod.Suppress(BeneathOresa.Model.AnimationCategory.Cards);
-        if (__state) CombatCardSequences.Depth++;
+        bool enabled = OresaMod.Suppress(BeneathOresa.Model.AnimationCategory.Cards);
+        __state = (enabled, enabled && __originalMethod.DeclaringType == typeof(ReturnCardAnimation));
+        if (__state.Movement) CombatCardSequences.MovementDepth++;
+        if (__state.Return) CombatCardSequences.ReturnDepth++;
     }
-    private static Exception? Finalizer(Exception? __exception, bool __state)
+    private static Exception? Finalizer(Exception? __exception, (bool Movement, bool Return) __state)
     {
-        if (__state) CombatCardSequences.Depth--;
+        if (__state.Return) CombatCardSequences.ReturnDepth--;
+        if (__state.Movement) CombatCardSequences.MovementDepth--;
         return __exception;
     }
 }
@@ -88,7 +95,45 @@ internal static class CardSequenceCapturePatch
 {
     private static void Postfix(Sequence __result)
     {
-        if (CombatCardSequences.Depth <= 0 || __result == null) return;
+        if (__result == null) return;
+        if (RewardSequenceScope.Depth > 0)
+        {
+            try
+            {
+                __result.timeScale = 1000f;
+                MelonLogger.Msg("Pacing: reward sequence accelerated (native update)");
+            }
+            catch (Exception ex) { MelonLogger.Warning($"Reward sequence pacing: {ex.Message}"); }
+            return;
+        }
+        if (EncounterHealthFeedbackScope.Depth > 0)
+        {
+            try
+            {
+                __result.timeScale = 3f;
+                MelonLogger.Msg("Pacing: encounter health feedback accelerated 3x (native update)");
+            }
+            catch (Exception ex) { MelonLogger.Warning($"Health feedback pacing: {ex.Message}"); }
+            return;
+        }
+        if (SimpleTooltipPacing.Depth > 0)
+        {
+            try { __result.timeScale = 100f; }
+            catch (Exception ex) { MelonLogger.Warning($"Tooltip sequence pacing: {ex.Message}"); }
+            return;
+        }
+        if (CombatCardSequences.MovementDepth > 0)
+        {
+            try
+            {
+                float speed = CombatCardSequences.ReturnDepth > 0 ? CombatCardSequences.ReturnSpeed : CombatCardSequences.MovementSpeed;
+                __result.timeScale = speed;
+                MelonLogger.Msg($"Pacing: {(CombatCardSequences.ReturnDepth > 0 ? "discard-to-hand return" : "card movement")} sequence accelerated {speed:F0}x (native update)");
+            }
+            catch (Exception ex) { MelonLogger.Warning($"Card movement pacing: {ex.Message}"); }
+            return;
+        }
+        if (CombatCardSequences.Depth <= 0) return;
         try
         {
             // Prevent visible interpolation before the deferred completion.
@@ -100,20 +145,42 @@ internal static class CardSequenceCapturePatch
     }
 }
 
-[HarmonyPatch(typeof(CardAnimation), "UpdateCardTransform")]
-internal static class CardHandSnapPatch
+// Native focus updates recalculate hand targets and preserve selection/audio.
+// Snap only on a genuine hover change, not ordinary draw/discard relayout.
+[HarmonyPatch(typeof(CardHandLayout), "OnUpdateCardFocus")]
+internal static class CardHoverSnapPatch
 {
-    private static void Postfix(CardAnimation __instance)
+    private static readonly Dictionary<int, (IntPtr Layout, IntPtr Hover)> last = new();
+
+    private static void Postfix(CardHandLayout __instance)
     {
-        if (!OresaMod.Suppress(BeneathOresa.Model.AnimationCategory.Cards)) return;
         try
         {
-            if (!__instance._autoLayoutEnabled || __instance.rectTransform == null) return;
-            var rect = __instance.rectTransform;
-            rect.localPosition = __instance.TargetPosition;
-            rect.localEulerAngles = __instance.TargetRotation;
-            rect.localScale = __instance.TargetScale;
+            var cards = __instance._cardAnimations;
+            if (cards == null) return;
+            IntPtr hovered = IntPtr.Zero;
+            for (int i = 0; i < cards.Count; i++)
+            {
+                var card = cards[i];
+                if (card != null && card.Hovered && card._autoLayoutEnabled)
+                    hovered = card.Pointer;
+            }
+            int id = __instance.GetInstanceID();
+            IntPtr previous = last.TryGetValue(id, out var state) && state.Layout == __instance.Pointer
+                ? state.Hover : IntPtr.Zero;
+            last[id] = (__instance.Pointer, hovered);
+            if (previous == hovered || !OresaMod.Suppress(BeneathOresa.Model.AnimationCategory.CardHover)) return;
+            for (int i = 0; i < cards.Count; i++)
+            {
+                var card = cards[i];
+                if (card == null || !card._autoLayoutEnabled || card.rectTransform == null) continue;
+                var rect = card.rectTransform;
+                rect.localPosition = card.TargetPosition;
+                rect.localEulerAngles = card.TargetRotation;
+                rect.localScale = card.TargetScale;
+            }
+            MelonLogger.Msg("Pacing: card hover layout snapped");
         }
-        catch (Exception ex) { MelonLogger.Warning($"Card hand snap: {ex.Message}"); }
+        catch (Exception ex) { MelonLogger.Warning($"Card hover snap: {ex.Message}"); }
     }
 }

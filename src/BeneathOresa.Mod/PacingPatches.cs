@@ -26,6 +26,41 @@ internal static class SceneFadePatch
     }
 }
 
+// FadeIn is a trivial setter and can be inlined by the native compiler.
+// Clamp its configured duration at the actual scene-loading entry as well.
+[HarmonyPatch(typeof(SceneLoader), "LoadScene")]
+internal static class SceneLoadFadePatch
+{
+    private static void Prefix(SceneLoader __instance)
+    {
+        if (__instance._isLoading || !__instance._fadeIn) return;
+        float before = __instance._fadeInDuration;
+        __instance._fadeInDuration = Pacing.Shorten(before);
+        if (before != __instance._fadeInDuration)
+            MelonLogger.Msg($"Pacing: scene load fade {before:F3}s -> {__instance._fadeInDuration:F3}s");
+    }
+}
+
+// The chapter introduction ends with a single fixed 500ms presentation wait.
+// Preserve the next-frame boundary, close sound and phase completion callback.
+[HarmonyPatch(typeof(IntroPhase._CloseScene_d__15), "MoveNext")]
+internal static class IntroCloseWaitPatch
+{
+    private static void Postfix(IntroPhase._CloseScene_d__15 __instance, bool __result)
+    {
+        if (!__result || !OresaMod.Suppress(BeneathOresa.Model.AnimationCategory.Transitions)) return;
+        try
+        {
+            var wait = __instance.__2__current?.TryCast<UnityEngine.WaitForSecondsRealtime>();
+            if (wait == null || wait.waitTime != 0.5f) return;
+            wait.waitTime = Pacing.MinimumTransition;
+            wait.Reset();
+            MelonLogger.Msg("Pacing: chapter intro close wait 0.500s -> 0.050s");
+        }
+        catch (Exception ex) { MelonLogger.Warning($"Chapter intro close pacing: {ex.Message}"); }
+    }
+}
+
 // Async state machines may read the duration after the entry point returns.
 // Keep the shortened field until the next fade, remembering the vanilla value
 // per component via its instance ID. Restore before invoking a vanilla fade.

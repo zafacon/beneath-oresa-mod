@@ -43,6 +43,7 @@ internal static class CardPopupScope
             {
                 "HandPopup" or "DrawPilePopup" or "DiscardPilePopup" or "DeckPopup" or "CardUpgradePopup" => AnimationCategory.CardSelection,
                 "FightCardRewardPopup" or "EncounterCardRewardPopup" or "FightEquipmentRewardPopup" or "EncounterEquipmentRewardPopup" or "FightBossRewardPopup" => AnimationCategory.Rewards,
+                "PauseMenu" => AnimationCategory.Menus,
                 _ => null
             };
         }
@@ -57,27 +58,29 @@ internal static class CardPopupScope
 // Retain native interpolation setup and final states; eliminate cosmetic waits.
 // One duration tracker owns each field, including the formerly separate black
 // background dissolve patch.
-[HarmonyPatch]
+// Patch event dispatch only; keep native virtual Play implementations intact.
+[HarmonyPatch(typeof(DOTweenComponent), "OnEventRaised")]
 internal static class UiTweenPatch
 {
     private static readonly UiDuration animation = new();
     private static readonly UiDuration wait = new();
-
-    private static IEnumerable<System.Reflection.MethodBase> TargetMethods()
-    {
-        yield return AccessTools.Method(typeof(DOTweenComponent), "OnEventRaised");
-        foreach (Type type in new[] { typeof(DOAnchorPosComponent), typeof(DOAnchorPosXComponent),
-            typeof(DOAnchorPosYComponent), typeof(DODissolveImageComponent), typeof(DOFadeComponent),
-            typeof(DOScaleComponent), typeof(DOBlurComponent) })
-            yield return AccessTools.DeclaredMethod(type, "Play");
-    }
 
     private static void Prefix(DOTweenComponent __instance)
     {
         try
         {
             var category = CardPopupScope.Category(__instance);
+            // These exact encounter presentation events drive the shared rest,
+            // bonus and fight-choice UI. Do not shorten consequence execution.
+            if (category == null && __instance.gameEvent != null &&
+                __instance.gameEvent.name is "EncounterChoiceOpen" or "EncounterChoiceClose" &&
+                (__instance.TryCast<DOAnchorPosXComponent>() != null ||
+                 __instance.TryCast<DOAnchorPosYComponent>() != null ||
+                 __instance.TryCast<DOFadeComponent>() != null))
+                category = AnimationCategory.Transitions;
             if (category == null) return;
+            // Eye events also use the native event dispatch path. Shorten their
+            // positive durations without detouring the blur/dissolve Play methods.
             float before = __instance.animationDuration;
             float oldWait = __instance.waitDuration;
             __instance.animationDuration = animation.Apply(__instance, before, category: category.Value);
@@ -88,7 +91,7 @@ internal static class UiTweenPatch
                 __instance._waitForSeconds.Reset();
             }
             if (before != __instance.animationDuration || oldWait != __instance.waitDuration)
-                MelonLogger.Msg($"Pacing: {category} {__instance.name} animation {before:F3}s -> {__instance.animationDuration:F4}s, wait {oldWait:F3}s -> {__instance.waitDuration:F3}s");
+                MelonLogger.Msg($"Pacing: {category} {__instance.name}/{__instance.gameEvent?.name} animation {before:F3}s -> {__instance.animationDuration:F4}s, wait {oldWait:F3}s -> {__instance.waitDuration:F3}s");
         }
         catch (Exception ex) { MelonLogger.Warning($"Card UI patch: {ex.Message}"); }
     }

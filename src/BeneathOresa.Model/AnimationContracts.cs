@@ -1,6 +1,6 @@
 namespace BeneathOresa.Model;
 
-public enum AnimationCategory { Cards, CardSelection, Ammo, CombatUi, Rewards, Transitions, Menus, Startup }
+public enum AnimationCategory { Cards, CardSelection, Ammo, CombatUi, Rewards, Transitions, Menus, Startup, CardHover, Tooltips, SelectionManeuvers }
 
 public sealed record AnimationDefinition(AnimationCategory Category, string Name, string Coverage);
 

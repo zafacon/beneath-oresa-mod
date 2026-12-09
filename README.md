@@ -1,6 +1,6 @@
 # Beneath Oresa Mod
 
-Independent research and development for a Beneath Oresa game mod. The initial feature target is independently configurable animation categories for disabling non-3D-battle animations and cosmetic transitions while preserving 3D battle animations at normal speed. The mod also supports sharing seeded run configurations without adding a separate gameplay mode.
+Independent research and development for a Beneath Oresa game mod. The mod provides independently configurable animation pacing for cosmetic transitions, card feedback and selected non-attack maneuvers, while preserving ordinary 3D attack and counterattack playback. The mod also supports sharing seeded run configurations without adding a separate gameplay mode.
 
 References: sibling repositories tower-dominion-toolkit (IL2CPP integration, model/runtime separation, commands, verification) and roguebook-mirror (run definitions, scheduling, persistence, optional service).
 
@@ -8,23 +8,24 @@ Start with [initial inspection](docs/initial-inspection.md). Generated game meta
 
 See [pacing investigation](docs/pacing.md) for the initial candidate inventory and safety boundaries.
 
-## Public alpha
+## Public alpha — v0.3.0-alpha.2
 
-See [alpha installation, limitations and testing instructions](docs/alpha-release.md).
+See [alpha installation, limitations and testing instructions](docs/alpha-release.md) and [release notes](docs/v0.3.0-alpha.2-release-notes.md).
 
-## Console (v0.3.0)
+## Animation settings (v0.3.0)
+
+Open **Options → General → Mod Animations** to expand the Cards, Combat and Presentation groups. Toggle individual categories or an entire group. Checked means normal playback; unchecked means accelerated or suppressed playback where implemented.
 
 Press backtick to open the console. Use `help animation`, `status animation`,
 `disable animation ammo`, `enable animation ammo`, or `disable animation all`.
-Enabled means native animation playback; disabled means suppression of the
-implemented cosmetic patches. 3D combat animations are excluded.
+Enabled means native animation playback; disabled means acceleration or suppression of the implemented effects. Ordinary 3D combat attacks remain native; only explicitly identified selection maneuvers are accelerated. Changes apply to new playback.
 Settings persist in UserData/BeneathOresa/animations.json. F8 is no longer bound.
 
 Run independent tests: `dotnet run --project tests/BeneathOresa.Tests -c Release`.
 
 ## Current implementation (v0.3.0)
 
-Console categories: cards, card-selection, ammo, combat-ui, rewards, transitions, menus, startup, and all. User-validated coverage includes startup, ammo display, selection popups, victory presentation, reward presentation, minimap progression, and roaming. Other animation work remains tracked in [the checklist](docs/v0.3.0-checklist.md). See [implementation notes](docs/next-animation-targets.md).
+Console categories: `cards`, `card-hover`, `card-selection`, `selection-maneuvers`, `ammo`, `combat-ui`, `rewards`, `transitions`, `menus`, `startup`, `tooltips`, and `all`. Card movement runs at 3×, except discard-to-hand retrieval at 5×; hover interpolation is independently suppressed. Selection maneuvers accelerate only reviewed card/sequence pairs at 3×. User-validated coverage includes startup, ammo and counterattack charge feedback, selection popups, card previews, victory presentation, rewards, minimap progression, roaming, scene transitions, Regroup healing, Escape menu, tooltips, and specialized card movement. Shuffling and the broader selection-maneuver inventory still need targeted validation. See [the checklist](docs/v0.3.0-checklist.md) and [implementation notes](docs/next-animation-targets.md).
 
 Build and deploy locally with `./scripts/deploy.sh` after closing the game. The game installation must already have MelonLoader and generated interop assemblies. Only mod binaries are deployed; no game assets are distributed.
 
@@ -49,7 +50,7 @@ draw-pile shuffling are implemented. Run codes describe initial configuration,
 not full saves or guaranteed replays. Matching native saves retain their run
 code on resume, but RNG stream continuation is not restored yet.
 See [seeded runs](docs/seeded-runs-design.md) for the current contract and
-remaining work. The run-code UI has passed live user acceptance; 157
+remaining work. The run-code UI has passed live user acceptance; 171
 standalone tests pass.
 
 ## Repository
@@ -60,8 +61,8 @@ Game Familiar is the primary Git remote. The GitHub mirror uses a separate `gith
 
 Beneath Oresa Mod was developed collaboratively by **Pablo Castañeda** and **OpenAI's ChatGPT**. Pablo directed the feature design, defined the expected gameplay behavior, and tested changes in the running game. ChatGPT assisted with inspecting game interfaces, implementing the mod, debugging, documentation, and automated tests.
 
-- **Game integration:** The mod uses MelonLoader, Harmony patches, and the game's generated IL2CPP C# bindings to control cosmetic animation playback. It keeps game-specific integration separate from shared model contracts, capability modules, and console interfaces. The goal is to preserve native gameplay mechanics and 3D battle animations at their original speed.
-- **Iterative gameplay testing:** Features were implemented in small increments and checked in live runs, including startup animations, ammo display, combat card-selection popups, victory presentation, card and equipment rewards, minimap progression, and walking between encounters. The in-game console provides independent animation controls.
+- **Game integration:** The mod uses MelonLoader, Harmony patches, and the game's generated IL2CPP C# bindings to control cosmetic animation playback. It keeps game-specific integration separate from shared model contracts, capability modules, and console interfaces. The goal is to preserve native gameplay mechanics and ordinary attack timelines, with narrowly scoped selection-maneuver acceleration.
+- **Iterative gameplay testing:** Features were implemented in small increments and checked in live runs, including startup animations, ammo display, combat card-selection popups, victory presentation, card and equipment rewards, minimap progression, and walking between encounters. The native Options interface and in-game console share independent animation controls.
 - **Automated verification:** Automated tests cover game-independent contracts, command parsing, category independence, and settings persistence. Live game testing remains necessary for Unity UI, IL2CPP runtime patches, and gameplay regressions. The [v0.3.0 checklist](docs/v0.3.0-checklist.md) distinguishes validated features from remaining work.
 
 This is an independent community mod, not an official Beneath Oresa project. **Review the code before using it**, as with any third-party mod; issues and corrections are welcome.
