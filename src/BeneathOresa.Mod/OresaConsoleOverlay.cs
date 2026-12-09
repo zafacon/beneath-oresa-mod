@@ -26,6 +26,8 @@ internal sealed class OresaConsoleOverlay
     private KeyCode repeatingKey = KeyCode.None;
     private float nextRepeat;
     private bool visible;
+    private FullscreenConsoleView? fullscreen;
+    private readonly string preferencesPath;
     private EventSystem? suspended;
     private bool wasEnabled;
 
@@ -33,6 +35,7 @@ internal sealed class OresaConsoleOverlay
     {
         assistance = new ConsoleCommandAssistance(grammar);
         this.executor = executor;
+        preferencesPath = Path.Combine(MelonLoader.Utils.MelonEnvironment.UserDataDirectory, "BeneathOresa", "console.json");
         Write("Beneath Oresa Mod ready. Press ` to open; type help for commands.");
     }
 
@@ -44,6 +47,12 @@ internal sealed class OresaConsoleOverlay
             return;
         }
         if (!visible) return;
+        if (fullscreen != null)
+        {
+            if (!fullscreen.IsValid || Input.GetKeyDown(KeyCode.Escape)) { SetVisible(false); return; }
+            fullscreen.Update();
+            return;
+        }
         Capture();
         if (Input.GetKeyDown(KeyCode.Escape)) { SetVisible(false); return; }
         if (Input.GetKeyDown(KeyCode.UpArrow)) { Navigate(-1); return; }
@@ -81,7 +90,7 @@ internal sealed class OresaConsoleOverlay
 
     internal void Draw()
     {
-        if (!visible) return;
+        if (!visible || fullscreen != null) return;
         float width = Math.Min(950, Screen.width - 30);
         float height = Math.Min(510, Screen.height - 30);
         float left = (Screen.width - width) / 2;
@@ -155,7 +164,33 @@ internal sealed class OresaConsoleOverlay
         if (visible && !value) releasedFrame = Time.frameCount;
         visible = value;
         CapturesGameplayInput = value;
-        if (value) Capture(); else Restore();
+        if (value)
+        {
+            Capture();
+            try
+            {
+                fullscreen = new FullscreenConsoleView(preferencesPath,
+                    () => WithFullscreen(Submit), () => WithFullscreen(Complete),
+                    direction => WithFullscreen(() => Navigate(direction)), ClearOutput,
+                    () => SetVisible(false));
+                fullscreen.Input = input; fullscreen.Cursor = cursor;
+                RefreshFullscreen();
+            }
+            catch (Exception ex)
+            {
+                fullscreen?.Dispose(); fullscreen=null;
+                MelonLogger.Warning("[Developer console] Fullscreen unavailable, using legacy console: " + ex);
+            }
+        }
+        else
+        {
+            if (fullscreen != null)
+            {
+                if(fullscreen.IsValid) { input=fullscreen.Input; cursor=fullscreen.Cursor; }
+                fullscreen.Dispose(); fullscreen=null;
+            }
+            Restore();
+        }
         MelonLogger.Msg($"[Oresa Console] {(value ? "Opened" : "Closed")}");
     }
 
@@ -176,6 +211,16 @@ internal sealed class OresaConsoleOverlay
         suspended = null;
     }
 
+    private void WithFullscreen(Action action)
+    {
+        if(fullscreen==null)return;
+        input=fullscreen.Input; cursor=fullscreen.Cursor;
+        action();
+        if(fullscreen!=null){fullscreen.Input=input;fullscreen.Cursor=cursor;RefreshFullscreen();}
+    }
+    private void ClearOutput() { output.Clear(); scroll=0; RefreshFullscreen(); }
+    private void RefreshFullscreen() => fullscreen?.SetTranscript(string.Join("\n",output));
+
     private void Scroll(int delta) => scroll = Math.Clamp(scroll + delta, 0, Math.Max(0, output.Count - VisibleLines));
 
     private void Navigate(int direction)
@@ -195,6 +240,11 @@ internal sealed class OresaConsoleOverlay
     {
         string command = input.Trim();
         if (command.Length == 0) return;
+        if (command.Contains('\n') || command.Contains('\r'))
+        {
+            Write("Command sessions accept one command at a time. Multiline DSL cells are a future backend.");
+            return;
+        }
         Write("> " + command);
         if (history.Count == 0 || history[^1] != command) history.Add(command);
         if (history.Count > 200) history.RemoveAt(0);
@@ -261,5 +311,6 @@ internal sealed class OresaConsoleOverlay
     {
         foreach (string line in message.Split('\n')) output.Add(line.TrimEnd('\r'));
         if (output.Count > 1000) output.RemoveRange(0, output.Count - 1000);
+        RefreshFullscreen();
     }
 }

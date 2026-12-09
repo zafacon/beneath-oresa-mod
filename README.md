@@ -29,6 +29,12 @@ Console categories: `cards`, `card-hover`, `card-selection`, `selection-maneuver
 
 Build and deploy locally with `./scripts/deploy.sh` after closing the game. The game installation must already have MelonLoader and generated interop assemblies. Only mod binaries are deployed; no game assets are distributed.
 
+## Developer console (development branch)
+
+The source tree includes the first full-screen developer console prototype. Backtick opens/closes it; Esc closes it. A-/A+ adjust font size, Theme cycles presets, Copy copies the transcript, Clear clears output, and Background adjusts opacity from 20% to 100%. Presentation preferences are stored separately in \`UserData/BeneathOresa/console.json\`. The command grammar remains shared; multiline editing is supported but native commands still submit one command at a time. Monospace font loading and broader combat/controller input regression are pending. The published alpha.2 archive predates this prototype.
+
+See [developer console design](docs/developer-console-design.md). Agents should use the MelonLoader local command interface rather than injecting desktop input; manual UI interaction tests must be coordinated with the player.
+
 ## Share a run
 
 New Game generates a compact six-character, case-sensitive run code on the
@@ -50,8 +56,8 @@ draw-pile shuffling are implemented. Run codes describe initial configuration,
 not full saves or guaranteed replays. Matching native saves retain their run
 code on resume, but RNG stream continuation is not restored yet.
 See [seeded runs](docs/seeded-runs-design.md) for the current contract and
-remaining work. The run-code UI has passed live user acceptance; 171
-standalone tests pass.
+remaining work. The run-code UI has passed live user acceptance; 178
+standalone tests pass in the current development tree.
 
 ## Repository
 

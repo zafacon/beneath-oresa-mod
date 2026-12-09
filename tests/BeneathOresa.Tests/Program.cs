@@ -45,6 +45,20 @@ try
     Check(executor.ExecuteDetailed("disable animation selection-maneuvers").Success && !settings.IsEnabled(AnimationCategory.SelectionManeuvers), "maneuver category independent");
     Check(!new AnimationSettings(path, false).IsEnabled(AnimationCategory.SelectionManeuvers), "maneuver persistence");
     Check(executor.ExecuteDetailed("enable animation selection-maneuvers").Success && settings.IsEnabled(AnimationCategory.SelectionManeuvers), "restore maneuvers");
+    var consolePath = Path.Combine(directory, "console.json");
+    Check(ConsolePreferences.Load(consolePath) == new ConsolePreferences(), "console default preferences");
+    new ConsolePreferences(28,"midnight",false).Save(consolePath);
+    Check(ConsolePreferences.Load(consolePath) == new ConsolePreferences(28,"midnight",false), "console preference roundtrip");
+    new ConsolePreferences(900,"unknown",true).Save(consolePath);
+    Check(ConsolePreferences.Load(consolePath) == new ConsolePreferences(40,"graphite",true), "console preference normalization");
+    new ConsolePreferences(28,"midnight",false,55).Save(consolePath);
+    Check(ConsolePreferences.Load(consolePath) == new ConsolePreferences(28,"midnight",false,55), "console opacity persistence");
+    Check(new ConsolePreferences(BackgroundOpacity:-10).Normalize().BackgroundOpacity == 20
+        && new ConsolePreferences(BackgroundOpacity:200).Normalize().BackgroundOpacity == 100, "console opacity bounds");
+    File.WriteAllText(consolePath,"{\"FontSize\":25,\"Theme\":\"graphite\",\"Wrap\":true}");
+    Check(ConsolePreferences.Load(consolePath).BackgroundOpacity == 100, "console old preferences default opaque");
+    File.WriteAllText(consolePath,"invalid json");
+    Check(ConsolePreferences.Load(consolePath) == new ConsolePreferences(), "console corrupt preferences fallback");
     RngTests.Run(Check);
     CheckpointTests.Run(Check,directory);
     SeedCommandTests.Run(Check,directory);
