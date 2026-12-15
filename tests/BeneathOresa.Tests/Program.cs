@@ -38,10 +38,26 @@ try
     Check(executor.ExecuteDetailed("disable animation tooltips").Success && !settings.IsEnabled(AnimationCategory.Tooltips) && settings.IsEnabled(AnimationCategory.CardHover), "tooltips independent of hover");
     Check(!new AnimationSettings(path, false).IsEnabled(AnimationCategory.Tooltips), "tooltip persistence");
     Check(executor.ExecuteDetailed("enable animation tooltips").Success && settings.IsEnabled(AnimationCategory.Tooltips) && !settings.IsEnabled(AnimationCategory.Cards), "tooltip restore independent of movement");
+    Check(SelectionManeuverPolicy.Allows("NeutralCardF3RI", "H_Maneuver_01") && SelectionManeuverPolicy.Allows("NeutralCardF3RIUP", "H_Maneuver_01") && SelectionManeuverPolicy.Allows("NeutralCardF3RIDIG", "H_Maneuver_01"), "Ammo Trick variants");
+    Check(SelectionManeuverPolicy.Allows("Faction1Card53", "H_Maneuver_01") && SelectionManeuverPolicy.Allows("Faction1Card53A", "H_Maneuver_01") && SelectionManeuverPolicy.Allows("Faction1Card53B", "H_Maneuver_01"), "End of Reign variants");
+    Check(executor.ExecuteDetailed("disable animation enemy-attacks").Success && !settings.IsEnabled(AnimationCategory.EnemyAttacks) && settings.IsEnabled(AnimationCategory.SelectionManeuvers), "enemy attacks independent");
+    Check(executor.ExecuteDetailed("enable animation enemy-attacks").Success && settings.IsEnabled(AnimationCategory.EnemyAttacks), "restore enemy attacks");
     Check(SelectionManeuverPolicy.Allows("Faction3Card37", "H_Maneuver_01"), "precog maneuver allowlist");
     Check(SelectionManeuverPolicy.Allows("NeutralCardH5MPUPA", "H_Maneuver_01"), "whispers maneuver allowlist");
     Check(!SelectionManeuverPolicy.Allows("Faction3Card37", "H_Fire_Quick_01"), "reject attacks on allowlisted card");
     Check(!SelectionManeuverPolicy.Allows("UnknownCard", "H_Maneuver_01"), "reject unreviewed cards");
+    Check(SelectionManeuverPolicy.CardCount == 239, "shared maneuver inventory count");
+    Check(SelectionManeuverPolicy.Allows("Faction1Card34", "H_Maneuver_01") &&
+          SelectionManeuverPolicy.Allows("Faction2Starter2", "H_Maneuver_01") &&
+          SelectionManeuverPolicy.Allows("Faction3Starter2", "H_Maneuver_01"), "shared maneuver coverage across factions");
+    Check(!SelectionManeuverPolicy.Allows("Faction1Card43", "H_Maneuver_01") &&
+          !SelectionManeuverPolicy.Allows("TeamworkHero8Card2", "H_Maneuver_01") &&
+          !SelectionManeuverPolicy.Allows("TeamworkHero1Card1", "H_Maneuver_01"), "exclude nested timeline and wait");
+    Check(SelectionManeuverPolicy.AllowsMarkers(1, 1, 1) &&
+          !SelectionManeuverPolicy.AllowsMarkers(0, 1, 1) &&
+          !SelectionManeuverPolicy.AllowsMarkers(2, 1, 1) &&
+          !SelectionManeuverPolicy.AllowsMarkers(1, 2, 1) &&
+          !SelectionManeuverPolicy.AllowsMarkers(1, 1, 0), "fail closed on unexpected maneuver markers");
     Check(executor.ExecuteDetailed("disable animation selection-maneuvers").Success && !settings.IsEnabled(AnimationCategory.SelectionManeuvers), "maneuver category independent");
     Check(!new AnimationSettings(path, false).IsEnabled(AnimationCategory.SelectionManeuvers), "maneuver persistence");
     Check(executor.ExecuteDetailed("enable animation selection-maneuvers").Success && settings.IsEnabled(AnimationCategory.SelectionManeuvers), "restore maneuvers");

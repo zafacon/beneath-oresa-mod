@@ -17,8 +17,8 @@ internal sealed class AnimationOptionsUI
     private sealed record Entry(string Label, AnimationCategory Category);
     private sealed record Group(string Label, Entry[] Entries);
     private static readonly Group[] Groups = {
-        new("Cards", new Entry[] { new("Card movement", AnimationCategory.Cards), new("Card selection", AnimationCategory.CardSelection), new("Card hover", AnimationCategory.CardHover), new("Selection maneuvers", AnimationCategory.SelectionManeuvers) }),
-        new("Combat", new Entry[] { new("Ammo", AnimationCategory.Ammo), new("Combat UI", AnimationCategory.CombatUi), new("Tooltips", AnimationCategory.Tooltips) }),
+        new("Cards", new Entry[] { new("Card movement", AnimationCategory.Cards), new("Card selection", AnimationCategory.CardSelection), new("Card hover", AnimationCategory.CardHover), new("Card maneuvers", AnimationCategory.SelectionManeuvers) }),
+        new("Combat", new Entry[] { new("Ammo", AnimationCategory.Ammo), new("Combat UI", AnimationCategory.CombatUi), new("Tooltips", AnimationCategory.Tooltips), new("Enemy attacks (experimental)", AnimationCategory.EnemyAttacks) }),
         new("Presentation", new Entry[] { new("Rewards", AnimationCategory.Rewards), new("Transitions", AnimationCategory.Transitions), new("Menus", AnimationCategory.Menus), new("Startup", AnimationCategory.Startup) })
     };
     private static AnimationOptionsUI? current;

@@ -95,7 +95,18 @@ internal static class CardSequenceCapturePatch
 {
     private static void Postfix(Sequence __result)
     {
+        bool consequenceHighlight = EncounterConsequenceHighlight.Consume();
         if (__result == null) return;
+        if (consequenceHighlight)
+        {
+            try
+            {
+                __result.timeScale = EncounterConsequenceHighlight.Speed;
+                MelonLogger.Msg("Pacing: encounter consequence highlight accelerated 10x (native update)");
+            }
+            catch (Exception ex) { MelonLogger.Warning($"Consequence highlight pacing: {ex.Message}"); }
+            return;
+        }
         if (RewardSequenceScope.Depth > 0)
         {
             try

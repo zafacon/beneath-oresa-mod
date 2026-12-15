@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-version=0.3.0-alpha.2
+version=0.3.0-alpha.3
 game="${ORESA_GAME_DIR:-/home/downloads/SteamLibrary/steamapps/common/Beneath Oresa}"
 dotnet build src/BeneathOresa.Mod -c Release --nologo "-p:OresaGamePath=$game"
 dotnet run --project tests/BeneathOresa.Tests -c Release

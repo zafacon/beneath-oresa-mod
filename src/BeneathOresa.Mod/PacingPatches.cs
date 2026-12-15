@@ -75,7 +75,9 @@ internal static class BlackFadePatch
             yield return AccessTools.Method(typeof(BlackFadeUI), name);
     }
 
-    private static void Prefix(BlackFadeUI __instance)
+    private static void Prefix(BlackFadeUI __instance) => Apply(__instance);
+
+    internal static void Apply(BlackFadeUI __instance)
     {
         int id = __instance.GetInstanceID();
         float current = __instance._duration;
@@ -107,5 +109,21 @@ internal static class MenuDelayPatch
         else values.Remove(id);
         if (desired != current)
             MelonLogger.Msg($"Pacing: menu deactivation {current:F3}s -> {desired:F3}s");
+    }
+}
+
+// Area scene transition has a native async caller. Set the same field at the
+// earlier synchronous boundary even if a fade wrapper is inlined.
+[HarmonyPatch(typeof(AreaSceneController), "LoadScene")]
+internal static class AreaBlackFadePatch
+{
+    private static void Prefix(AreaSceneController __instance)
+    {
+        try
+        {
+            var ui=__instance._mainUI;
+            if(ui!=null && ui._blackFadeUI!=null) BlackFadePatch.Apply(ui._blackFadeUI);
+        }
+        catch(Exception ex){MelonLogger.Warning($"Area fade pacing: {ex.Message}");}
     }
 }

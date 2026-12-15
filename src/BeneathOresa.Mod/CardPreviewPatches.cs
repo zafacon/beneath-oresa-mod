@@ -23,12 +23,19 @@ internal static class CardPreviewFeedbackPatch
                 __instance.TryCast<ScaleRectFeedback>() == null &&
                 __instance.TryCast<ColorFeedback>() == null &&
                 __instance.TryCast<BrightenFeedback>() == null) return;
-            if (__instance.GetComponentInParent(Il2CppType.Of<CardInPopupController>(), true) == null &&
-                __instance.GetComponentInParent(Il2CppType.Of<CardUpgradeController>(), true) == null) return;
+            AnimationCategory category;
+            if (__instance.GetComponentInParent(Il2CppType.Of<CardInPopupController>(), true) != null ||
+                __instance.GetComponentInParent(Il2CppType.Of<CardUpgradeController>(), true) != null)
+                category=AnimationCategory.CardHover;
+            else if ((__instance.TryCast<CanvasGroupFeedback>() != null || __instance.TryCast<ScaleFeedback>() != null ||
+                      __instance.TryCast<ScaleRectFeedback>() != null) &&
+                     __instance.GetComponentInParent(Il2CppType.Of<MinimapNode>(), true) != null)
+                category=AnimationCategory.Tooltips;
+            else return;
             float before = __instance._fadeDuration;
-            __instance._fadeDuration = duration.Apply(__instance, before, category: AnimationCategory.CardHover);
+            __instance._fadeDuration = duration.Apply(__instance, before, category: category);
             if (before != __instance._fadeDuration)
-                MelonLogger.Msg($"Pacing: card preview feedback {__instance.name} {before:F3}s -> {__instance._fadeDuration:F4}s");
+                MelonLogger.Msg($"Pacing: {category} selectable feedback {__instance.name} {before:F3}s -> {__instance._fadeDuration:F4}s");
         }
         catch (Exception ex) { MelonLogger.Warning($"Card preview feedback: {ex.Message}"); }
     }
